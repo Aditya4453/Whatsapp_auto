@@ -4,34 +4,7 @@ Local Windows proof of concept for an interactive English WhatsApp service menu 
 
 
 
-## Architecture
 
-```mermaid
-flowchart LR
-    U["WhatsApp User (test phone)"] -->|Incoming message| W["WAHA NOWEB (:3000)"]
-    W -->|POST + X-ATW-N8N-Key| N["n8n (:5678)<br/>4-node menu workflow"]
-    N -->|"/api/sendList or /api/sendText<br/>(X-Api-Key)"| W
-    W -->|Menu / reply| U
-
-    B["Browser (127.0.0.1:8765)"] <-->|X-Lab-Token| S["server.py<br/>Single startup file"]
-    S --> D["dashboard/*<br/>config · waha_client · contacts<br/>conversations · activity_log"]
-    S -->|Static no-build UI| F["web/*<br/>index · style · api · app"]
-    D -->|Session, QR, read-only chats| W
-    D -->|Health + optional executions| N
-    D -->|Atomic local storage & redacted logs| R[("runtime/<br/>contacts.json · activity.log.jsonl")]
-```
-
-| Layer | Files | Purpose |
-| --- | --- | --- |
-| Docker stack | `compose.yaml`, `compose.n8n.yaml`, `compose.interactive.yaml` | Runs WAHA (`NOWEB`) and n8n with persistent volumes |
-| Chatbot workflow | `ATW_Interactive_Menu.json` | 4-node n8n flow: receive → match greeting/service → dedupe → reply |
-| One-click launcher | `start.bat` | Auto-creates `.env` if missing, checks Docker, starts containers, installs missing Python deps, prints links, runs dashboard |
-| Dashboard server | `server.py`, `dashboard/*.py` | Single-entry FastAPI server (relative paths, server-side API keys, redacted logs) |
-| Dashboard UI | `web/index.html`, `style.css`, `api.js`, `app.js` | Minimal 5-tab no-build interface served by `server.py` |
-| Sample schema | `contacts_template.csv` | Reference columns: `phone,name,role,consent,source` |
-| Tests | `tests/test_dashboard.py` | Isolated unit and API tests using temp storage and mocks |
-
----
 
 ## Quick start (`start.bat`)
 
@@ -129,18 +102,18 @@ Skip this section if your local `.env`, Docker volumes, and workflow already exi
 
 ---
 
-## Available menu services
+## Architecture
 
-| Menu option | Service ID |
-| --- | --- |
-| Nearby jobs | `atw_nearby_jobs` |
-| My balance | `atw_balance` |
-| My earnings / payslip | `atw_earnings` |
-| My applications | `atw_applications` |
-| KYC status | `atw_kyc` |
-| Request leave | `atw_leave` |
-| Help / complaint | `atw_help` |
-| Language | `atw_language` |
+
+| Layer | Files | Purpose |
+| --- | --- | --- |
+| Docker stack | `compose.yaml`, `compose.n8n.yaml`, `compose.interactive.yaml` | Runs WAHA (`NOWEB`) and n8n with persistent volumes |
+| Chatbot workflow | `ATW_Interactive_Menu.json` | 4-node n8n flow: receive → match greeting/service → dedupe → reply |
+| One-click launcher | `start.bat` | Auto-creates `.env` if missing, checks Docker, starts containers, installs missing Python deps, prints links, runs dashboard |
+| Dashboard server | `server.py`, `dashboard/*.py` | Single-entry FastAPI server (relative paths, server-side API keys, redacted logs) |
+| Dashboard UI | `web/index.html`, `style.css`, `api.js`, `app.js` | Minimal 5-tab no-build interface served by `server.py` |
+| Sample schema | `contacts_template.csv` | Reference columns: `phone,name,role,consent,source` |
+| Tests | `tests/test_dashboard.py` | Isolated unit and API tests using temp storage and mocks |
 
 ---
 
