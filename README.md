@@ -2,9 +2,7 @@
 
 Local Windows proof of concept for an interactive English WhatsApp service menu powered by **WAHA (`NOWEB`)** and **n8n**, paired with an optional minimal local dashboard for health checks, QR linking, contact list validation, read-only conversation status, and redacted activity logs.
 
-> The current demo replies with placeholder responses only. No paid AI API, Ollama, GPU, or Node.js build step is required.
 
----
 
 ## Architecture
 
