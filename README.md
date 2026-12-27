@@ -35,6 +35,25 @@ Double-click **`start.bat`** or run it from PowerShell in the project folder:
 
 ---
 
+## Fresh setup (new machine only)
+
+Skip this section if your local `.env`, Docker volumes, and workflow already exist.
+
+1. **Run `.\start.bat`** once to auto-generate `.env` with random local secrets (or pull images below if Docker images are not yet downloaded).
+2. **Pull images & start containers for the first time** (only if `start.bat` reports missing images):
+   ```powershell
+   docker compose -f compose.yaml -f compose.n8n.yaml -f compose.interactive.yaml up -d
+   ```
+3. **Import and configure n8n** at <http://localhost:5678>:
+   - Create your local owner account.
+   - Create a workflow → **Import from File** → select `ATW_Interactive_Menu.json`.
+   - Node **01 - Incoming WhatsApp message**: keep POST, path `atw-interactive-menu`, Header Auth `X-ATW-N8N-Key` = `ATW_N8N_KEY` from `.env`.
+   - Node **04 - Reply through WAHA**: Header Auth `X-Api-Key` = `WAHA_API_KEY` from `.env`.
+   - Enable execution saving in workflow settings and **publish** the workflow.
+4. **Run `.\start.bat`** to start the dashboard and link your test phone via QR.
+
+---
+
 ## Local links
 
 After `start.bat` finishes starting the services, the terminal displays these links:
@@ -83,24 +102,7 @@ After `start.bat` finishes starting the services, the terminal displays these li
 
 ---
 
-## Fresh setup (new machine only)
 
-Skip this section if your local `.env`, Docker volumes, and workflow already exist.
-
-1. **Run `.\start.bat`** once to auto-generate `.env` with random local secrets (or pull images below if Docker images are not yet downloaded).
-2. **Pull images & start containers for the first time** (only if `start.bat` reports missing images):
-   ```powershell
-   docker compose -f compose.yaml -f compose.n8n.yaml -f compose.interactive.yaml up -d
-   ```
-3. **Import and configure n8n** at <http://localhost:5678>:
-   - Create your local owner account.
-   - Create a workflow → **Import from File** → select `ATW_Interactive_Menu.json`.
-   - Node **01 - Incoming WhatsApp message**: keep POST, path `atw-interactive-menu`, Header Auth `X-ATW-N8N-Key` = `ATW_N8N_KEY` from `.env`.
-   - Node **04 - Reply through WAHA**: Header Auth `X-Api-Key` = `WAHA_API_KEY` from `.env`.
-   - Enable execution saving in workflow settings and **publish** the workflow.
-4. **Run `.\start.bat`** to start the dashboard and link your test phone via QR.
-
----
 
 ## Architecture
 
