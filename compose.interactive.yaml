@@ -1,0 +1,22 @@
+# Overlay for your existing ATW v2 Docker Compose project.
+# Do not include the older compose.menu.yaml overlay at the same time.
+services:
+  waha:
+    image: devlikeapro/waha:noweb
+    environment:
+      WHATSAPP_DEFAULT_ENGINE: NOWEB
+      WHATSAPP_HOOK_URL: http://n8n:5678/webhook/atw-interactive-menu
+      WHATSAPP_HOOK_EVENTS: message
+      WHATSAPP_HOOK_CUSTOM_HEADERS: "X-ATW-N8N-Key:${ATW_N8N_KEY:?run upgrade first}"
+      WHATSAPP_HOOK_RETRIES_ATTEMPTS: '1'
+    volumes:
+      - waha_noweb_sessions:/app/.sessions
+  n8n:
+    environment:
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: all
+      EXECUTIONS_DATA_SAVE_ON_ERROR: all
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: 'true'
+      EXECUTIONS_DATA_PRUNE: 'true'
+      EXECUTIONS_DATA_MAX_AGE: '168'
+volumes:
+  waha_noweb_sessions:

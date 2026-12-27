@@ -1,0 +1,19 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      TZ: Asia/Kolkata
+      GENERIC_TIMEZONE: Asia/Kolkata
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+      N8N_PERSONALIZATION_ENABLED: 'false'
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: 'none'
+      EXECUTIONS_DATA_SAVE_ON_ERROR: 'none'
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: 'false'
+      N8N_ENCRYPTION_KEY: ${ATW_N8N_ENCRYPTION_KEY:?run upgrade first}
+    volumes:
+      - n8n_data:/home/node/.n8n
+    restart: 'no'
+volumes:
+  n8n_data:

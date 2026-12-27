@@ -1,0 +1,22 @@
+services:
+  waha:
+    image: ${WAHA_IMAGE:-devlikeapro/waha:latest}
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      WAHA_API_KEY: ${WAHA_API_KEY:?run setup first}
+      WAHA_DASHBOARD_USERNAME: lab
+      WAHA_DASHBOARD_PASSWORD: ${WAHA_DASHBOARD_PASSWORD:?run setup first}
+      WHATSAPP_SWAGGER_USERNAME: lab
+      WHATSAPP_SWAGGER_PASSWORD: ${WAHA_DASHBOARD_PASSWORD}
+      WHATSAPP_DEFAULT_ENGINE: WEBJS
+      WAHA_PRINT_QR: 'false'
+      WAHA_EVENTS_DOWNLOAD_MEDIA: 'false'
+      WAHA_API_DOWNLOAD_MEDIA: 'false'
+      WAHA_LOG_FORMAT: JSON
+      WAHA_LOG_LEVEL: warn
+    volumes:
+      - waha_sessions:/app/.sessions
+    restart: 'no'
+volumes:
+  waha_sessions:

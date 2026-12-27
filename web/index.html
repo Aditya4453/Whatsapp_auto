@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="lab-token" content="__LAB_TOKEN__">
+  <title>ATW · WhatsApp Lab</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">ATW</span>
+      <span class="brand-sub">WhatsApp Assistant Lab</span>
+    </div>
+
+    <div class="topbar-indicators" aria-label="Service status">
+      <button type="button" class="pill" data-nav="connect" title="WAHA session status">
+        <span class="dot" id="topWahaDot"></span>
+        <span id="topWahaText">WAHA: Checking…</span>
+      </button>
+      <button type="button" class="pill" data-nav="status" title="n8n health status">
+        <span class="dot" id="topN8nDot"></span>
+        <span id="topN8nText">n8n: Checking…</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="sidebar" aria-label="Primary navigation">
+      <div class="nav-list">
+        <button type="button" class="nav-item is-active" data-nav="status">
+          <span class="nav-num">01</span>
+          <span class="nav-label">Status</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="connect">
+          <span class="nav-num">02</span>
+          <span class="nav-label">Connect</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="contacts">
+          <span class="nav-num">03</span>
+          <span class="nav-label">Contacts</span>
+          <span class="nav-badge" id="navContactBadge" hidden>0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="conversations">
+          <span class="nav-num">04</span>
+          <span class="nav-label">Conversations</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="logs">
+          <span class="nav-num">05</span>
+          <span class="nav-label">Logs</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <p class="sidebar-note">
+          Local demo interface only. Uses the existing WAHA and n8n containers without modifying or restarting them.
+        </p>
+      </div>
+    </nav>
+
+    <main class="main">
+      <!-- 01 · Status -->
+      <section class="view is-active" data-view="status">
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">Step 01</span>
+            <h1>System status</h1>
+            <p class="muted">Live connection health for WAHA, n8n, local test contacts, and persistent logs.</p>
+          </div>
+          <button type="button" class="secondary" id="refreshHealthBtn">Refresh</button>
+        </div>
+
+        <div id="statusError" class="banner error" hidden></div>
+
+        <div class="kpi-grid">
+          <article class="card kpi-card">
+            <div class="kpi-label">
+              <span class="dot" id="cardWahaDot"></span>
+              <span>WAHA Engine</span>
+            </div>
+            <div class="kpi-value" id="cardWahaValue">—</div>
+            <p class="kpi-meta" id="cardWahaMeta">Checking connection…</p>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-label">
+              <span class="dot" id="cardN8nDot"></span>
+              <span>n8n Workflow Host</span>
+            </div>
+            <div class="kpi-value" id="cardN8nValue">—</div>
+            <p class="kpi-meta" id="cardN8nMeta">Checking connection…</p>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-label">Local Test Contacts</div>
+            <div class="kpi-value" id="cardContactsValue">0</div>
+            <p class="kpi-meta" id="cardContactsMeta">Stored locally · not enforced by bot</p>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-label">Persistent Logs</div>
+            <div class="kpi-value" id="cardLogsValue">0</div>
+            <p class="kpi-meta" id="cardLogsMeta">Redacted JSONL entries</p>
+          </article>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">What to do after launch</h2>
+          <ol class="clean-list">
+            <li><strong>Confirm WAHA is <code>WORKING</code>:</strong> If not, open <strong>02 · Connect</strong>, start the session, and scan the QR code from a dedicated test phone.</li>
+            <li><strong>Confirm n8n is published:</strong> Open <strong>n8n Editor</strong> below, check <strong>ATW - Interactive English Menu</strong> is published, and leave older workflows off.</li>
+            <li><strong>Test on WhatsApp:</strong> Send <code>Hello</code> from a separate consenting phone, tap <strong>Choose a service</strong>, and pick an option (or send <code>menu text</code> then <code>ATW 1</code>).</li>
+          </ol>
+          <div class="actions">
+            <a class="btn-link" id="linkWahaDashboard" href="http://127.0.0.1:3000/dashboard" target="_blank" rel="noopener noreferrer">Open WAHA Dashboard ↗</a>
+            <a class="btn-link" id="linkN8n" href="http://127.0.0.1:5678" target="_blank" rel="noopener noreferrer">Open n8n Editor ↗</a>
+            <button type="button" class="secondary" data-nav="connect">Step 02: Connect / QR →</button>
+            <button type="button" class="secondary" data-nav="contacts">Step 03: Contacts →</button>
+          </div>
+        </div>
+
+        <div class="card info-card">
+          <h2 class="card-title">Demo scope &amp; honesty notes</h2>
+          <ul class="clean-list">
+            <li><strong>Bot behavior:</strong> The published n8n interactive menu replies to greetings from any incoming private chat. Local contact records do not restrict or block live WhatsApp replies.</li>
+            <li><strong>Opt-out distinction:</strong> Toggling opt-out in the Contacts tab updates only your local file. It is not enforced by the running n8n chatbot.</li>
+            <li><strong>Conversation tracking:</strong> Reads live data from WAHA / n8n only when those read-only APIs are enabled. Unavailable sources are reported explicitly.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 02 · Connect / QR -->
+      <section class="view" data-view="connect">
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">Step 02</span>
+            <h1>Link WhatsApp session</h1>
+            <p class="muted">Inspect the WAHA <code>default</code> session and scan the QR code only if it is not already connected.</p>
+          </div>
+          <button type="button" class="secondary" id="checkSessionBtn">Check status</button>
+        </div>
+
+        <div id="connectError" class="banner error" hidden></div>
+        <div id="connectInfo" class="banner ok" hidden></div>
+
+        <div class="card">
+          <div class="status-grid">
+            <div>
+              <div class="field-label">Session</div>
+              <div class="field-val" id="sessionName">default</div>
+            </div>
+            <div>
+              <div class="field-label">Status</div>
+              <div class="field-val">
+                <span class="status-chip" id="sessionStateChip">Checking…</span>
+              </div>
+            </div>
+            <div>
+              <div class="field-label">Engine</div>
+              <div class="field-val" id="sessionEngine">—</div>
+            </div>
+            <div>
+              <div class="field-label">Linked account</div>
+              <div class="field-val" id="sessionAccount">—</div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="startSessionBtn">Start session</button>
+            <button type="button" class="secondary" id="showQrBtn">Show / refresh QR</button>
+          </div>
+
+          <div class="qr-panel" id="qrPanel" hidden>
+            <img id="qrImage" alt="WhatsApp linked device QR code">
+            <p class="muted">On the test phone: <strong>WhatsApp → Linked devices → Link a device</strong></p>
+          </div>
+
+          <p class="hint">API keys and QR images are proxied strictly on localhost and never written to logs. Do not share QR screenshots.</p>
+        </div>
+      </section>
+
+      <!-- 03 · Contacts -->
+      <section class="view" data-view="contacts">
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">Step 03</span>
+            <h1>Local test contacts</h1>
+            <p class="muted">Validate and organize consenting test contacts from CSV or Excel (<code>.xlsx</code>).</p>
+          </div>
+          <div class="actions compact">
+            <a class="btn-link" href="/api/contacts/template" id="templateLink">Template CSV</a>
+            <button type="button" class="secondary" id="exportCsvBtn">Export CSV</button>
+            <button type="button" class="secondary" id="exportJsonBtn">Export JSON</button>
+          </div>
+        </div>
+
+        <div class="banner warn">
+          <strong>Local preferences only:</strong> Opt-out toggles and uploaded lists stored here are <strong>not enforced</strong> by the published n8n chatbot, which currently accepts incoming private messages from any contact.
+        </div>
+
+        <div id="contactsError" class="banner error" hidden></div>
+
+        <div class="card">
+          <h2 class="card-title">Upload list</h2>
+          <p class="muted">Columns: <code>phone, name, role, consent, source</code> · Roles: <code>worker, company, home, agent, new</code> · Limits: CSV ≤ 200 KB, XLSX ≤ 1 MB, max 500 rows.</p>
+
+          <form id="uploadForm" class="upload-row">
+            <input type="file" id="contactFile" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Choose CSV or XLSX contact file">
+            <button type="submit" id="uploadBtn">Import file</button>
+          </form>
+
+          <details class="details-block">
+            <summary>Or paste CSV rows</summary>
+            <textarea id="pasteCsv" rows="4" placeholder="phone,name,role,consent,source"></textarea>
+            <button type="button" class="secondary" id="importPasteBtn">Import pasted CSV</button>
+          </details>
+
+          <div id="importSummary" class="import-summary" hidden></div>
+        </div>
+
+        <div class="card">
+          <div class="bar-between">
+            <h2 class="card-title flush">Stored contacts (<span id="contactCountText">0</span>)</h2>
+            <button type="button" class="ghost danger-text" id="clearContactsBtn" hidden>Clear all</button>
+          </div>
+
+          <div id="contactsEmpty" class="empty-state">
+            <p class="empty-title">No contacts stored yet</p>
+            <p class="muted">Upload a CSV or Excel file using the template columns above to preview and track test contacts locally.</p>
+          </div>
+
+          <div class="table-wrap" id="contactsTableWrap" hidden>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Role</th>
+                  <th>Source</th>
+                  <th>Local opt-out preference</th>
+                  <th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contactsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 · Conversations -->
+      <section class="view" data-view="conversations">
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">Step 04</span>
+            <h1>Conversation tracking</h1>
+            <p class="muted">Read-only view backed by WAHA chat history and optional n8n execution traces.</p>
+          </div>
+          <button type="button" class="secondary" id="refreshConvBtn">Refresh</button>
+        </div>
+
+        <div id="convError" class="banner error" hidden></div>
+
+        <div class="source-grid">
+          <article class="card">
+            <div class="bar-between">
+              <h2 class="card-title flush">WAHA chats (read-only)</h2>
+              <span class="status-chip" id="wahaSourceBadge">Checking…</span>
+            </div>
+            <p class="muted small-top" id="wahaSourceReason" hidden></p>
+
+            <div class="conv-layout" id="wahaChatsArea" hidden>
+              <div class="chat-list" id="chatList"></div>
+              <div class="chat-thread" id="chatThread">
+                <div class="empty-state">
+                  <p class="empty-title">Select a chat</p>
+                  <p class="muted">Choose a conversation on the left to inspect recent read-only messages.</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="wahaChatsEmpty" class="empty-state" hidden>
+              <p class="empty-title">No WAHA chats available</p>
+              <p class="muted">Once messages are stored by WAHA, conversations will appear here.</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="bar-between">
+              <h2 class="card-title flush">n8n executions (read-only)</h2>
+              <span class="status-chip" id="n8nSourceBadge">Checking…</span>
+            </div>
+            <p class="muted small-top" id="n8nSourceReason" hidden></p>
+            <div class="actions" id="n8nOpenWrap" hidden>
+              <a class="btn-link" href="http://localhost:5678" target="_blank" rel="noopener noreferrer">Open n8n Executions ↗</a>
+            </div>
+
+            <div class="table-wrap" id="n8nExecWrap" hidden>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Status</th>
+                    <th>Mode</th>
+                    <th>Started</th>
+                  </tr>
+                </thead>
+                <tbody id="n8nExecBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 05 · Logs -->
+      <section class="view" data-view="logs">
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">Step 05</span>
+            <h1>Persistent activity logs</h1>
+            <p class="muted">Timestamped local traces stored in <code>runtime/activity.log.jsonl</code> with secrets, headers, and QR data redacted.</p>
+          </div>
+          <div class="actions compact">
+            <select id="logLevelFilter" aria-label="Filter log level">
+              <option value="">All levels</option>
+              <option value="info">Info</option>
+              <option value="warn">Warning</option>
+              <option value="error">Error</option>
+            </select>
+            <button type="button" class="secondary" id="refreshLogsBtn">Refresh</button>
+          </div>
+        </div>
+
+        <div id="logsError" class="banner error" hidden></div>
+
+        <div class="card">
+          <div class="bar-between meta-row">
+            <span class="muted" id="logsMeta">Loading log statistics…</span>
+          </div>
+
+          <div id="logsEmpty" class="empty-state" hidden>
+            <p class="empty-title">No matching log entries</p>
+            <p class="muted">Try another level filter or interact with the dashboard to generate entries.</p>
+          </div>
+
+          <div class="table-wrap" id="logsTableWrap" hidden>
+            <table class="data-table mono-table">
+              <thead>
+                <tr>
+                  <th>Timestamp (UTC)</th>
+                  <th>Level</th>
+                  <th>Event</th>
+                  <th>Details (redacted)</th>
+                </tr>
+              </thead>
+              <tbody id="logsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/api.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

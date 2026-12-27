@@ -1,0 +1,8 @@
+# Pinned dependencies for the optional local dashboard (server.py).
+# Tested with Python 3.12. Not required for the core WAHA + n8n Docker demo.
+fastapi==0.128.0
+uvicorn==0.53.0
+httpx==0.28.1
+openpyxl==3.1.5
+pydantic==2.12.5
+python-multipart==0.0.21

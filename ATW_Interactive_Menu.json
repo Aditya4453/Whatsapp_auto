@@ -1,0 +1,142 @@
+{
+  "name": "ATW - Interactive English Menu",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "atw-interactive-menu",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "c4a8018f-3f67-423d-b61d-5238cfbe8873",
+      "name": "01 - Incoming WhatsApp message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6da94079-193f-484e-94f9-024d3b186a56",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Vh74m6OtE9T1W8Wo",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Configuration: exact chat IDs of consenting testers (WAHA Event Monitor > payload.from).\nconst allowedChatIds = [];\nconst services = [\n  ['nearby_jobs', 'Nearby jobs'],\n  ['balance', 'My balance'],\n  ['earnings', 'My earnings / payslip'],\n  ['applications', 'My applications'],\n  ['kyc', 'KYC status'],\n  ['leave', 'Request leave'],\n  ['help', 'Help / complaint'],\n  ['language', 'Language']\n];\nconst event = $input.first().json.body;\nconst m = event?.payload;\n// Respond only to fresh, incoming, direct messages from approved testers.\nif (event?.event !== 'message' || event.session !== 'default' || !m || m.fromMe !== false || m.hasMedia === true) return [];\nif (typeof m.from !== 'string' || !/^\\d+@(c\\.us|lid)$/.test(m.from)) return [];\nif (typeof m.id !== 'string' || !m.id) return [];\nconst age = Date.now() / 1000 - Number(m.timestamp);\nif (!Number.isFinite(age) || age > 120 || age < -30) return [];\nconst normalize = value => typeof value === 'string' ? value.normalize('NFKC').trim().toLowerCase() : '';\nconst text = normalize(m.body);\nconst base = {session:'default', chatId:m.from};\nconst fallback = 'Hello! I am ATW’s automated assistant (test).\\n\\nChoose a service:\\n' + services.map((s,i)=>`${i+1}. ${s[1]}`).join('\\n') + '\\n\\nReply with ATW 1 to ATW 8. Type Hi for the interactive menu.';\nfunction result(endpoint, body, action) {\n  return [{json:{messageId:m.id, action, endpoint, body:{...base,...body}}}];\n}\n// NOWEB uses engine-specific message data; also accept a row title if WAHA normalizes it into body.\nconst raw = m._data?.message;\nconst selection = raw?.listResponseMessage || raw?.viewOnceMessage?.message?.listResponseMessage || raw?.viewOnceMessageV2?.message?.listResponseMessage || m._data?.listResponseMessage || m.listResponseMessage;\nconst rowId = selection?.singleSelectReply?.selectedRowId || selection?.singleSelectReply?.selectedRowID || selection?.selectedRowId || m.selectedRowId;\nif (text === 'stop') return [];\nif (rowId) {\n  const chosen = services.find(([id])=>rowId === `atw_${id}`);\n  if (!chosen) return [];\n  return result('sendText', {text:`You selected: ${chosen[1]}\\n\\nFetching this…\\n(Test: ATW data is not connected yet.)\\n\\nType Hi to return to the menu.`}, chosen[0]);\n}\nif (/^(hi|hey|hello|menu)[!. ]*$/.test(text)) {\n  return result('sendList', {message:{\n    title:'ATW Assistant',\n    description:'Hello! I am ATW’s automated assistant (test). How can I help you?',\n    footer:'Choose a service below.',\n    button:'Choose a service',\n    sections:[{title:'Worker services',rows:services.map(([id,title])=>({title,rowId:`atw_${id}`,description:null}))}]\n  }}, 'menu');\n}\n// Explicit user-requested fallback; never automatically retry an uncertain list send.\nif (text === 'menu text') return result('sendText',{text:fallback},'text_menu');\nconst command = text.match(/^atw\\s+([1-8])$/);\nconst chosen = command ? services[Number(command[1])-1] : services.find(([,title])=>normalize(title)===text);\nif (!chosen) return [];\nreturn result('sendText', {text:`You selected: ${chosen[1]}\\n\\nFetching this…\\n(Test: ATW data is not connected yet.)\\n\\nType Hi to return to the menu.`}, chosen[0]);"
+      },
+      "id": "527a7dc6-80bb-4e91-ba51-92388acb4bcf",
+      "name": "02 - Menu and selection",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.messageId }}",
+        "options": {
+          "historySize": 10000
+        }
+      },
+      "id": "198165be-c1b0-43a8-b0fb-9c9a87030ce1",
+      "name": "03 - Ignore duplicate events",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        528,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"http://waha:3000/api/\" + $json.endpoint }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "d4da895a-ff6a-40d7-bb46-0f9f6722c0a9",
+      "name": "04 - Reply through WAHA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        784,
+        0
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lmkbfhGZq52QWzQ5",
+          "name": "Header Auth account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "01 - Incoming WhatsApp message": {
+      "main": [
+        [
+          {
+            "node": "02 - Menu and selection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "02 - Menu and selection": {
+      "main": [
+        [
+          {
+            "node": "03 - Ignore duplicate events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "03 - Ignore duplicate events": {
+      "main": [
+        [
+          {
+            "node": "04 - Reply through WAHA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "5a164328-f5f2-4fd3-b1f8-4948b61ecd47",
+  "meta": {
+    "instanceId": "264a421b2bf23f898836795c64b029275b1e30f066ac17a545030955209a2957"
+  },
+  "nodeGroups": [],
+  "id": "fNUL7EFDSXI6CCJt",
+  "tags": []
+}
